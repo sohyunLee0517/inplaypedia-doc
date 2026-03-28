@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>INPLAYPEDIA</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+      crossorigin
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --navy: #1b2f5e;
+        --navy-light: #eef1f8;
+        --orange: #e8621a;
+        --orange-light: #fef3ec;
+        --color-text-primary: #111827;
+        --color-text-secondary: #4b5563;
+        --color-text-tertiary: #6b7280;
+        --color-background-primary: #ffffff;
+        --color-background-secondary: #f9fafb;
+        --color-border-tertiary: #e5e7eb;
+        --border-radius-md: 6px;
+        --p-metrics-y-gap: 18px;
+        --font-sans:
+          "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+          system-ui, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo",
+          sans-serif;
+      }
+
+      html {
+        font-family: var(--font-sans);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app {
+        display: flex;
+        min-height: 100vh;
+        min-height: 600px;
+        font-family: var(--font-sans);
+        color: var(--color-text-primary);
+      }
+      .panel {
+        flex: 1;
+        overflow-y: auto;
+        min-width: 0;
+      }
+      .divider {
+        width: 1px;
+        background: var(--color-border-tertiary);
+        flex-shrink: 0;
+      }
+      .preview-panel {
+        background: #f5f5f0;
+        padding: 2rem 1.5rem;
+      }
+      .preview-label {
+        font-size: 13px;
+        color: var(--color-text-tertiary);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 1rem;
+      }
+      .preview-paper {
+        background: white;
+        border-radius: 4px;
+        padding: 2rem 2rem 2.5rem;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        min-height: 700px;
+        max-width: 210mm;
+        margin: 0 auto;
+      }
+      .edit-panel {
+        background: var(--color-background-primary);
+        padding: 1.5rem;
+      }
+      .edit-label {
+        font-size: 13px;
+        color: var(--color-text-tertiary);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 1rem;
+      }
+      .field-group {
+        margin-bottom: 1.25rem;
+      }
+      .field-label {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        margin-bottom: 4px;
+      }
+      .field-input {
+        width: 100%;
+        font-size: 15px;
+        font-family: var(--font-sans);
+        color: var(--color-text-primary);
+        background: var(--color-background-secondary);
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: var(--border-radius-md);
+        padding: 7px 10px;
+        resize: none;
+        line-height: 1.5;
+      }
+      .field-input:focus {
+        outline: none;
+        border-color: var(--orange);
+        box-shadow: 0 0 0 2px #e8621a22;
+      }
+      .section-sep {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--navy);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        border-bottom: 1.5px solid var(--navy);
+        padding-bottom: 4px;
+        margin: 1.5rem 0 1rem;
+      }
+      .save-btn {
+        width: 100%;
+        font-size: 15px;
+        color: white;
+        background: var(--navy);
+        border: none;
+        border-radius: var(--border-radius-md);
+        padding: 9px 0;
+        cursor: pointer;
+        margin-top: 1rem;
+      }
+      .save-btn:hover {
+        background: #2a4580;
+      }
+
+      /* 상단 소개(로고~URL) — 연한 배경 박스로 구분 */
+      .p-hero {
+        position: relative;
+        padding: 16px 112px 18px 16px;
+        margin-bottom: var(--p-metrics-y-gap);
+        background: var(--navy-light);
+        border: 1px solid #c9d4e5;
+        border-radius: 8px;
+      }
+      .p-hero-qr {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 88px;
+        height: auto;
+        border-radius: 4px;
+        object-fit: contain;
+        display: block;
+      }
+      /* 히어로 내부 여백: 강조(로고·본문)는 넓게, 보조(태그·메타)는 촘촘하게 */
+      .p-hero .p-title {
+        margin-bottom: 14px;
+      }
+      .p-hero .p-name-row {
+        margin-bottom: 6px;
+      }
+      .p-hero .p-desc {
+        margin-top: 16px;
+        margin-bottom: 16px;
+      }
+      .p-hero .p-url {
+        margin-top: 2px;
+        margin-bottom: 0;
+      }
+
+      .p-title {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 10px;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 4px;
+      }
+      .p-title-wordmark {
+        font-size: 37px;
+        font-weight: 900;
+        color: var(--navy);
+        letter-spacing: 0.03em;
+        line-height: 1.15;
+      }
+      .p-title-wordmark > span {
+        color: var(--orange);
+      }
+      .p-title-sub {
+        display: block;
+        font-size: 14px;
+        font-weight: 400;
+        /* color: var(--color-text-secondary); */
+        margin-top: 6px;
+        margin-bottom: 0;
+        letter-spacing: 0;
+        line-height: 1.45;
+        color: #4b5563c9;
+      }
+      .p-name-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .p-tag {
+        font-size: 13px;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-weight: 500;
+      }
+      .p-tag-o {
+        background: rgba(254, 243, 236, 0.88);
+        color: var(--orange);
+        border: 0.5px solid rgba(244, 168, 122, 0.85);
+      }
+      .p-tag-n {
+        background: rgba(255, 255, 255, 0.78);
+        color: var(--navy);
+        border: 0.5px solid rgba(160, 174, 207, 0.9);
+      }
+      .p-plus {
+        font-size: 14px;
+        color: var(--color-text-secondary);
+        align-self: center;
+      }
+      .p-sub {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        margin-bottom: 8px;
+      }
+      .p-desc {
+        font-size: 17px;
+        color: var(--color-text-primary);
+        line-height: 1.65;
+        margin-bottom: 8px;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+      }
+      .p-url {
+        font-size: 13px;
+        color: var(--orange);
+        margin-bottom: 16px;
+      }
+      .p-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 0;
+        margin-bottom: var(--p-metrics-y-gap);
+      }
+      .p-metric {
+        background: #f9fafb;
+        border-radius: 4px;
+        padding: 10px 11px;
+        border: 0.5px solid #e5e7eb;
+      }
+      .p-metric-v {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--orange);
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+      .p-metric-l {
+        font-size: 14px;
+        color: var(--color-text-secondary);
+        margin-top: 4px;
+        line-height: 1.45;
+      }
+      .p-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--navy);
+        text-transform: uppercase;
+        letter-spacing: 0.11em;
+        border-bottom: 2.5px solid var(--navy);
+        padding-bottom: 7px;
+        margin-bottom: 12px;
+        padding-top: 15px;
+      }
+      .p-section-title:first-of-type {
+        margin-top: 0;
+        padding-top: 0;
+      }
+
+      /* 기능 테이블 */
+      .feat-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .feat-table thead {
+        display: table-header-group;
+      }
+      .feat-table th {
+        font-size: 12px;
+        font-weight: 500;
+        padding: 6px 8px;
+        text-align: left;
+        border-bottom: 0.5px solid #e5e7eb;
+        color: var(--color-text-secondary);
+      }
+      .feat-table td {
+        padding: 7px 8px;
+        border-bottom: 0.5px solid #f3f4f6;
+        vertical-align: top;
+        line-height: 1.55;
+        color: var(--color-text-primary);
+        word-break: keep-all;
+        overflow-wrap: break-word;
+      }
+      .feat-table tr:last-child td {
+        border-bottom: none;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: 3px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .badge-done {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 0.5px solid #a7f3d0;
+      }
+      .badge-plan {
+        background: #fef9c3;
+        color: #854d0e;
+        border: 0.5px solid #fde68a;
+      }
+
+      .p-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .p-table tr {
+        border-bottom: 0.5px solid #e5e7eb;
+      }
+      .p-table tr:last-child {
+        border-bottom: none;
+      }
+      .p-table td {
+        padding: 6px 0;
+        vertical-align: top;
+        line-height: 1.55;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+      }
+      .p-table td:first-child {
+        width: 98px;
+        font-weight: 500;
+        color: var(--navy);
+        padding-right: 10px;
+      }
+
+      /* 설계 원칙 */
+      .design-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .design-item {
+        padding: 10px 12px;
+        background: #fafafa;
+        border-radius: 4px;
+        border: 0.5px solid #e5e7eb;
+      }
+      .design-item-title {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--navy);
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .design-tag {
+        font-size: 11px;
+        padding: 1px 5px;
+        border-radius: 3px;
+        font-weight: 500;
+      }
+      .dtag-arch {
+        background: var(--navy-light);
+        color: var(--navy);
+      }
+      .dtag-cache {
+        background: var(--orange-light);
+        color: var(--orange);
+      }
+      .design-item-desc {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        line-height: 1.65;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+      }
+      .flow-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 6px;
+        flex-wrap: wrap;
+      }
+      .flow-step {
+        font-size: 12px;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-weight: 500;
+      }
+      .fs-navy {
+        background: var(--navy-light);
+        color: var(--navy);
+      }
+      .fs-orange {
+        background: var(--orange-light);
+        color: var(--orange);
+      }
+      .fs-green {
+        background: #f0fdf4;
+        color: #166534;
+      }
+      .fs-skip {
+        background: #f0fdf4;
+        color: #166834;
+        text-decoration: line-through;
+        opacity: 0.65;
+      }
+      .flow-arrow {
+        font-size: 12px;
+        color: var(--color-text-tertiary);
+      }
+
+      .p-decision-item {
+        margin-bottom: 7px;
+        padding: 7px 10px;
+        background: #fafafa;
+        border-radius: 4px;
+        border: 0.5px solid #e5e7eb;
+      }
+      .p-decision-title {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--navy);
+        margin-bottom: 3px;
+      }
+      .p-decision-desc {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        line-height: 1.55;
+      }
+
+      /* ---------- 인쇄 (A4 PDF) ---------- */
+      @media print {
+        @page {
+          size: A4;
+          margin: 16mm 14mm 18mm 14mm;
+        }
+
+        html,
+        body {
+          height: auto !important;
+          background: #fff !important;
+        }
+
+        .app {
+          display: block;
+          min-height: 0;
+        }
+
+        .divider {
+          display: none !important;
+        }
+
+        .preview-panel {
+          background: #fff !important;
+          padding: 0 !important;
+        }
+
+        .preview-paper {
+          max-width: none;
+          margin: 0;
+          padding: 0;
+          min-height: 0;
+          box-shadow: none !important;
+          border-radius: 0;
+        }
+
+        /* 문단·설명: 페이지 경계에서 자연스럽게 넘김 */
+        .p-desc,
+        .design-item-desc,
+        .p-table td {
+          orphans: 3;
+          widows: 3;
+        }
+        .p-desc {
+          font-size: 12pt;
+        }
+
+        /* 소제목은 다음 블록과 가능하면 함께 */
+        .p-section-title {
+          break-after: avoid-page;
+          page-break-after: avoid;
+          margin-top: 22pt;
+          font-size: 14pt;
+          padding-bottom: 5pt;
+          border-bottom-width: 2.25pt;
+        }
+        .p-section-title:first-of-type {
+          margin-top: 0;
+        }
+
+        /* 메트릭 카드·표 행·뱃지 줄: 한 덩어리가 페이지 가운데에서 잘리지 않게 */
+        .p-metric {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        .p-metric-v {
+          font-size: 13pt;
+        }
+        .p-metric-l {
+          font-size: 10pt;
+        }
+        .feat-table tr,
+        .p-table tr {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        .feat-table thead {
+          display: table-header-group;
+        }
+        .feat-table tfoot {
+          display: table-footer-group;
+        }
+
+        /* 설계 카드: 본문이 길면 페이지를 넘기며, 테두리는 조각마다 반복 */
+        .design-item {
+          break-inside: auto;
+          page-break-inside: auto;
+          -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+        }
+        .design-item-title,
+        .flow-row {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .p-name-row {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .p-hero {
+          break-inside: avoid;
+          page-break-inside: avoid;
+          padding: 10pt 28pt 11pt 11pt;
+          margin-bottom: 12pt;
+          background: #eef1f8 !important;
+          border: 0.75pt solid #c9d4e5;
+          border-radius: 5pt;
+        }
+        .p-hero-qr {
+          width: 22mm;
+          top: 3mm;
+          right: 3mm;
+        }
+
+        .p-metrics {
+          margin-top: 0;
+          margin-bottom: 12pt;
+        }
+
+        .p-title {
+          break-after: avoid;
+          page-break-after: avoid;
+        }
+        .p-title-wordmark {
+          font-size: 26pt;
+        }
+        .p-title-sub {
+          font-size: 11pt;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="panel preview-panel">
+        <div class="preview-paper">
+          <div class="p-hero">
+            <img
+              class="p-hero-qr"
+              src="inplaypedia-qr.png"
+              width="88"
+              height="88"
+              alt="inplaypedia.com QR 코드"
+            />
+            <div class="p-title">
+              <span class="p-title-wordmark"><span>INPLAY</span>PEDIA</span>
+              <span class="p-title-sub" id="pv-sub"
+                >인플레이피디아 · 1인 개발</span
+              >
+            </div>
+            <div class="p-name-row">
+              <span class="p-tag p-tag-o" id="pv-tag1"
+                >Inplay — 경기 중, 플레이 중</span
+              >
+              <span class="p-plus">+</span>
+              <span class="p-tag p-tag-n" id="pv-tag2">Pedia — 백과사전</span>
+            </div>
+            <div class="p-desc" id="pv-desc">
+              전국 796개 야구 팀의 정보와 경기 기록을 한곳에서 검색·등록할 수
+              있는 위키 서비스. 팀 데이터가 SNS와 개인 메모에 분산된 문제를
+              해결하기 위해 기획·개발했습니다.
+            </div>
+            <div class="p-url" id="pv-url">inplaypedia.com</div>
+          </div>
+
+          <div class="p-metrics">
+            <div class="p-metric">
+              <div class="p-metric-v" id="pv-m1v">82경기</div>
+              <div class="p-metric-l" id="pv-m1l">등록 경기 수</div>
+            </div>
+            <div class="p-metric">
+              <div class="p-metric-v" id="pv-m2v">약 32시간</div>
+              <div class="p-metric-l" id="pv-m2l">정의·기획·MVP 구축·배포</div>
+            </div>
+            <div class="p-metric">
+              <div class="p-metric-v" id="pv-m3v">4일 만에 30명+</div>
+              <div class="p-metric-l" id="pv-m3l">초기 사용자 확보</div>
+            </div>
+            <div class="p-metric">
+              <div class="p-metric-v" id="pv-m4v">기획·개발·운영</div>
+              <div class="p-metric-l" id="pv-m4l">역할</div>
+            </div>
+          </div>
+
+          <div class="p-section-title">핵심 기능</div>
+          <table class="feat-table">
+            <thead>
+              <tr>
+                <th style="width: 118px">기능</th>
+                <th>설명</th>
+                <th style="width: 60px; text-align: center">상태</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>팀 디렉터리</td>
+                <td>학교·사설 클럽 796개 팀 통합 검색, 즐겨찾기</td>
+                <td style="text-align: center">
+                  <span class="badge badge-done">완료</span>
+                </td>
+              </tr>
+              <tr>
+                <td>경기 기록실</td>
+                <td>타석·투구 상세 입력, 수정 이력 관리 및 복원</td>
+                <td style="text-align: center">
+                  <span class="badge badge-done">완료</span>
+                </td>
+              </tr>
+              <tr>
+                <td>선수 로스터</td>
+                <td>연도별 슬롯 관리</td>
+                <td style="text-align: center">
+                  <span class="badge badge-done">완료</span>
+                </td>
+              </tr>
+              <tr>
+                <td>선수별 스탯</td>
+                <td>선수별 경기 기록 누적 집계</td>
+                <td style="text-align: center">
+                  <span class="badge badge-plan">예정</span>
+                </td>
+              </tr>
+              <tr>
+                <td>회원 계정</td>
+                <td>로그인 ID + 비밀번호 기반 계정</td>
+                <td style="text-align: center">
+                  <span class="badge badge-done">완료</span>
+                </td>
+              </tr>
+              <tr>
+                <td>카카오 로그인</td>
+                <td>카카오 OAuth 연동, 중복 가입 방지</td>
+                <td style="text-align: center">
+                  <span class="badge badge-plan">예정</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="p-section-title">기술 스택</div>
+          <table class="p-table">
+            <tr>
+              <td>Frontend</td>
+              <td>Next.js (App Router) · React 19 · Tailwind CSS 4</td>
+            </tr>
+            <tr>
+              <td>API</td>
+              <td>
+                Next.js Route Handler — 별도 백엔드 없이 같은 프로젝트 안에서
+                API 엔드포인트 구현
+              </td>
+            </tr>
+            <tr>
+              <td>ORM / DB</td>
+              <td>Prisma 5 · PostgreSQL (Neon)</td>
+            </tr>
+            <tr>
+              <td>클라이언트</td>
+              <td>TanStack React Query</td>
+            </tr>
+            <tr>
+              <td>테스트</td>
+              <td>Vitest (단위·통합·HTTP API)</td>
+            </tr>
+            <tr>
+              <td>배포</td>
+              <td>Vercel · Neon PostgreSQL</td>
+            </tr>
+          </table>
+
+          <div class="p-section-title">설계 원칙 및 캐싱 전략</div>
+          <div class="design-grid">
+            <div class="design-item">
+              <div class="design-item-title">
+                <span class="design-tag dtag-arch">아키텍처</span> 화면 → API →
+                DB 3단계 구조
+              </div>
+              <div class="design-item-desc">
+                화면 코드에서 DB를 직접 건드리지 않고 반드시 내부 API를 거치도록
+                했습니다. 캐시 적용·테스트·에러 처리를 API 단에서 일관되게
+                관리할 수 있습니다.
+              </div>
+              <div class="flow-row">
+                <span class="flow-step fs-navy">서버 컴포넌트</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step fs-orange">내부 API</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step fs-navy">DB (Prisma)</span>
+              </div>
+            </div>
+
+            <div class="design-item">
+              <div class="design-item-title">
+                <span class="design-tag dtag-arch">아키텍처</span> 컨텍스트 간
+                DB 연결 분리
+              </div>
+              <div class="design-item-desc">
+                기록실·로스터·팀 디렉터리는 DB 외래키로 묶지 않고, 같은 규칙의
+                문자열 ID로만 참조합니다. 각 영역을 나중에 별도 DB로 분리해도
+                동작하도록 설계했습니다.
+              </div>
+            </div>
+
+            <div class="design-item">
+              <div class="design-item-title">
+                <span class="design-tag dtag-cache">캐싱</span> 서버 캐시 —
+                unstable_cache
+              </div>
+              <div class="design-item-desc">
+                DB 조회 결과를 Next.js 서버 캐시에 저장. 경기 기록·학교
+                디렉터리·팀 매치 등 주요 GET에 적용해 DB 부하를 줄입니다.
+              </div>
+            </div>
+
+            <div class="design-item">
+              <div class="design-item-title">
+                <span class="design-tag dtag-cache">캐싱</span> 캐시 무효화 —
+                revalidateTag / revalidatePath
+              </div>
+              <div class="design-item-desc">
+                경기 저장·복원 시 해당 데이터 캐시만 골라서 만료, 팀 페이지
+                경로도 직접 갱신해 항상 최신 상태를 유지합니다.
+              </div>
+            </div>
+
+            <div class="design-item">
+              <div class="design-item-title">
+                <span class="design-tag dtag-cache">캐싱</span> 클라이언트 캐시
+                동기화 — React Query
+              </div>
+              <div class="design-item-desc">
+                브라우저에서 API 응답을 캐시해 60초간 재사용. PUT 성공 후
+                응답으로 캐시를 직접 업데이트해 불필요한 GET 재요청을
+                없앴습니다.
+              </div>
+              <div class="flow-row">
+                <span class="flow-step fs-orange">PUT 성공</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step fs-navy">setQueryData로 캐시 갱신</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step fs-skip">GET 재요청 생략</span>
+              </div>
+            </div>
+
+            <div class="design-item">
+              <div class="design-item-title">
+                <span class="design-tag dtag-arch">설계</span> 위키 신뢰 모델
+              </div>
+              <div class="design-item-desc">
+                개인 신원 인증 없이도 전체 수정 이력 보존과 신고 기능으로 잘못된
+                기록을 걸러냅니다. 진입 장벽을 낮추면서 데이터 품질은 커뮤니티가
+                함께 관리합니다.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+    </div>
+
+    <script>
+      const bindings = [
+        ["ed-tag1", "pv-tag1"],
+        ["ed-tag2", "pv-tag2"],
+        ["ed-sub", "pv-sub"],
+        ["ed-desc", "pv-desc"],
+        ["ed-url", "pv-url"],
+        ["ed-m1v", "pv-m1v"],
+        ["ed-m1l", "pv-m1l"],
+        ["ed-m2v", "pv-m2v"],
+        ["ed-m2l", "pv-m2l"],
+        ["ed-m3v", "pv-m3v"],
+        ["ed-m3l", "pv-m3l"],
+        ["ed-m4v", "pv-m4v"],
+        ["ed-m4l", "pv-m4l"],
+      ];
+      bindings.forEach(([edId, pvId]) => {
+        const ed = document.getElementById(edId);
+        const pv = document.getElementById(pvId);
+        if (!ed || !pv) return;
+        ed.addEventListener("input", function () {
+          pv.textContent = this.value;
+        });
+      });
+      function exportDoc() {
+        if (typeof sendPrompt !== "function") return;
+        sendPrompt(
+          "수정된 내용으로 DOCX 파일 만들어줘. 현재 문서 내용:\n\n" +
+            document.querySelector(".preview-paper").innerText,
+        );
+      }
+    </script>
+  </body>
+</html>
